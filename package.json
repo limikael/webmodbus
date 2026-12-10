@@ -1,0 +1,19 @@
+{
+  "name": "webmodbus",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "jasmine"
+  },
+  "devDependencies": {
+    "jasmine": "^7.0.0",
+    "modbus-serial": "^8.0.25"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}
