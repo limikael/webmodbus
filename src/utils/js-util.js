@@ -39,3 +39,7 @@ export class ResolvablePromise extends Promise {
         this.reject = reject;
     }
 }
+
+export function jsonEq(a,b) {
+	return (JSON.stringify(a)==JSON.stringify(b));
+}

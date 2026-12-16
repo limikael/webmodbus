@@ -1,0 +1,48 @@
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.program-screen-details {
+  animation: slideInFromRight 220ms ease-out;
+}
+
+.program-screen-list {
+  animation: slideInFromLeft 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-screen-details,
+  .program-screen-list {
+    animation: none;
+  }
+}
+
+body {
+  background-color: #000000;
+}
+
+/*.mantine-Button-root:disabled {
+  background-color: #30394A;
+  color: #8996AA;
+  border-color: #30394A;
+  opacity: 1;
+}*/
