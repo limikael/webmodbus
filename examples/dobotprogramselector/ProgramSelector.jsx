@@ -115,7 +115,7 @@ export default function ProgramSelector() {
   return (
     <Box
       w={640}
-      h={480}
+      h={360}
       bg="#101522"
       c="white"
       style={{

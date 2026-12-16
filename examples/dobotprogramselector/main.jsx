@@ -25,7 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 	<React.StrictMode>
 		<MantineProvider forceColorScheme="dark" theme={theme}>
-			<Full w={640} h={480}>
+			<Full w={640} h={360}>
 				<ProgramSelector />
 			</Full>
 		</MantineProvider>

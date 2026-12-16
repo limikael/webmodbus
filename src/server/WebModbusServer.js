@@ -2,14 +2,14 @@ import {awaitEvent, pathSplit, jsonEq} from "../utils/js-util.js";
 import ModbusRTU from "modbus-serial";
 import {createRequestListener} from '@mjackson/node-fetch-server';
 import * as http from 'node:http';
-import {modbusRead} from "../utils/modbus-util.js";
+import {modbusRead, modbusWrite} from "../utils/modbus-util.js";
 
 export default class WebModbusServer {
 	constructor({pathname}) {
 		this.pathname=pathname;
 	}
 
-	async modbusRead([hostAndPort, deviceId, registerAddress]) {
+	async readSingleRegister([hostAndPort, deviceId, registerAddress]) {
 		let [host,port]=hostAndPort.split(":");
 		if (!port)
 			port=502;
@@ -18,10 +18,24 @@ export default class WebModbusServer {
 		modbusClient.setID(deviceId);
 		await modbusClient.connectTCP(host,{port});
 		let value=await modbusRead(modbusClient,registerAddress);
-
 		await modbusClient.close();
 
 		return Number(value);
+	}
+
+	async writeSingleRegister([hostAndPort, deviceId, registerAddress], value) {
+		let [host,port]=hostAndPort.split(":");
+		if (!port)
+			port=502;
+
+		let modbusClient=new ModbusRTU();
+		modbusClient.setID(deviceId);
+		await modbusClient.connectTCP(host,{port});
+		await modbusWrite(modbusClient,registerAddress,value);
+		let newValue=await modbusRead(modbusClient,registerAddress);
+		await modbusClient.close();
+
+		return Number(newValue);
 	}
 
 	async fetch(request) {
@@ -36,7 +50,10 @@ export default class WebModbusServer {
 		try {
 			let response;
 			if (argv.length==3 && request.method=="GET")
-				response=await this.modbusRead(argv);
+				response=await this.readSingleRegister(argv);
+
+			else if (argv.length==3 && request.method=="POST")
+				response=await this.writeSingleRegister(argv,await request.json());
 
 			else
 				throw new Error("Not found.");

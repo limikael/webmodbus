@@ -17,6 +17,15 @@ describe("WebModbusServer",()=>{
 		text=await response.json();
 		expect(text).toEqual(4567);
 
+		response=await fetch("http://localhost:8080/webmodbus/localhost:8502/1/400002",{
+			method: "POST",
+			body: "555"
+		});
+
+		response=await fetch("http://localhost:8080/webmodbus/localhost:8502/1/400002");
+		text=await response.json();
+		expect(text).toEqual(555);
+
 		await webModbusServer.close();
 		await modbusCloseServer(modbusServer);
 	});
