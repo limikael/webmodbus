@@ -5,28 +5,15 @@ import '@mantine/core/styles.css';
 import "./index.css";
 import ProgramSelector from "./ProgramSelector.jsx";
 import {Full} from "./react-util.jsx";
+import DobotMockApi from "./DobotMockApi.js";
 
-function App() {
-	return (<div>hello</div>);
-}
-
-const theme = createTheme({
-  primaryColor: "blue",
-  autoContrast: true,
-  luminanceThreshold: 0.3,
-});
+let dobot=new DobotMockApi();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-	/*<React.StrictMode>
-		<ModscribeProvider url="ws://localhost:5173/modscribe">
-			<App />
-		</ModscribeProvider>
-	</React.StrictMode>*/
-
 	<React.StrictMode>
-		<MantineProvider forceColorScheme="dark" theme={theme}>
-			<Full w={640} h={360}>
-				<ProgramSelector />
+		<MantineProvider forceColorScheme="dark" >
+			<Full w={640} h={480}>
+				<ProgramSelector dobot={dobot}/>
 			</Full>
 		</MantineProvider>
 	</React.StrictMode>

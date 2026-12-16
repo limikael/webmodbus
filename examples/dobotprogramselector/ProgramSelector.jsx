@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Button,
@@ -12,6 +11,8 @@ import {
   Title,
   ThemeIcon,
   ActionIcon,
+  Loader,
+  Center
 } from "@mantine/core";
 
 import {
@@ -83,13 +84,36 @@ The robot collects raw material, loads the machine and retrieves finished parts.
   },
 ];
 
-export default function ProgramSelector() {
+export default function ProgramSelector({dobot}) {
   const [selected, setSelected] = useState(null);
-  const [screen, setScreen] = useState("list");
+  const [screen, setScreen] = useState("loading");
   const [running, setRunning] = useState(false);
 
   const program = programs.find(p => p.id === selected);
+  //console.log(program);
   const ProgramIcon = program?.icon;
+
+  async function refresh() {
+    let status=await dobot.getStatus();
+
+    if (status.status=="running") {
+      setScreen("details");
+      setRunning(true);
+      setSelected(programs[status.program].id);
+    }
+
+    if (status.status=="ready") {
+      setRunning(false);
+      if (screen=="loading")
+        setScreen("list")
+    }
+
+    return status;
+  }
+
+  useEffect(()=>{
+    refresh();
+  },[]);
 
   function continueToProgram() {
     if (!selected) return;
@@ -101,21 +125,23 @@ export default function ProgramSelector() {
     setScreen("list");
   }
 
-  function startProgram() {
-    setRunning(true);
-    console.log("Start", program.id);
+  async function startProgram() {
+    let selectedIndex=programs.findIndex(p => p.id === selected);
+    await dobot.start(selectedIndex);
+    await refresh();
   }
 
-  function stopProgram() {
-    console.log("Stop", program.id);
-    setRunning(false);
-    setScreen("list");
+  async function stopProgram() {
+    await dobot.stop();
+    let status=await refresh();
+    if (status.status!="running")
+      setScreen("list")
   }
 
   return (
     <Box
       w={640}
-      h={360}
+      h={480}
       bg="#101522"
       c="white"
       style={{
@@ -184,6 +210,12 @@ export default function ProgramSelector() {
         }}
         p={16}
       >
+        {screen === "loading" && <>
+          <Center h="100%">
+            <Loader color="grey" mx="auto"/>
+          </Center>
+        </>}
+
         {/* PROGRAM LIST */}
         {screen === "list" && (
           <Stack gap={12}>
