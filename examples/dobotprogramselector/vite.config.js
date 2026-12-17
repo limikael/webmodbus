@@ -1,11 +1,11 @@
 import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
-//import {modscribeVitePlugin} from '../../src/server/modscribe-vite-plugin.js';
+import {webmodbusVitePlugin} from '../../src/server/webmodbus-vite-plugin.js';
 
 export default defineConfig({
     plugins: [
         react(),
-//        modscribeVitePlugin({pollInterval: 100})
+        webmodbusVitePlugin()
     ],
     server: {
         allowedHosts: true
