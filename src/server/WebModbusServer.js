@@ -20,7 +20,7 @@ export default class WebModbusServer {
 		let value=await modbusRead(modbusClient,registerAddress);
 		await modbusClient.close();
 
-		return Number(value);
+		return value;
 	}
 
 	async writeSingleRegister([hostAndPort, deviceId, registerAddress], value) {
@@ -32,15 +32,18 @@ export default class WebModbusServer {
 		modbusClient.setID(deviceId);
 		await modbusClient.connectTCP(host,{port});
 		await modbusWrite(modbusClient,registerAddress,value);
-		let newValue=await modbusRead(modbusClient,registerAddress);
+		//let newValue=await modbusRead(modbusClient,registerAddress);
 		await modbusClient.close();
 
-		return Number(newValue);
+		//return Number(newValue);
+		return {};
 	}
 
-	async fetch(request) {
+	fetch=async (request)=>{
 		let argv=pathSplit(new URL(request.url).pathname);
 		let thisPathnameParts=pathSplit(this.pathname);
+
+		//console.log("req...",argv,this.pathname);
 
 		if (!jsonEq(thisPathnameParts,argv.slice(0,thisPathnameParts.length)))
 			return;
@@ -80,13 +83,15 @@ export default class WebModbusServer {
 	}
 
 	async close() {
-		await new Promise((resolve,reject)=>{
-			this.server.close(err=>{
-				if (err)
-					return reject(err);
+		if (this.server) {
+			await new Promise((resolve,reject)=>{
+				this.server.close(err=>{
+					if (err)
+						return reject(err);
 
-				resolve();
+					resolve();
+				});
 			});
-		});
+		}
 	}
 }

@@ -7,7 +7,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "vite examples/dobotprogramselector",
+    "dev": "vite examples/dobotprogramselector --host",
     "test": "jasmine"
   },
   "devDependencies": {
@@ -22,6 +22,7 @@
   "dependencies": {
     "@mjackson/node-fetch-server": "^0.7.0",
     "modbus-serial": "^8.0.25",
+    "url-join": "^6.0.1",
     "ws": "^8.23.2"
   }
 }

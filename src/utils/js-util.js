@@ -43,3 +43,13 @@ export class ResolvablePromise extends Promise {
 export function jsonEq(a,b) {
 	return (JSON.stringify(a)==JSON.stringify(b));
 }
+
+export async function fetchJson(url, options) {
+	let response=await fetch(url,options);
+	if (response.status!=200) {
+		let text=await response.text();
+		throw new Error(text);
+	}
+
+	return await response.json();
+}

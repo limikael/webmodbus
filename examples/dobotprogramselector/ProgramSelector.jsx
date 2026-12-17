@@ -26,6 +26,7 @@ import {
   IconCircleDot,
   IconArrowLeft,
 } from "@tabler/icons-react";
+import {useAsyncHandler} from "./mantine-util.jsx";
 
 const programs = [
   {
@@ -115,6 +116,19 @@ export default function ProgramSelector({dobot}) {
     refresh();
   },[]);
 
+  let startHandler=useAsyncHandler(async ()=>{
+    let selectedIndex=programs.findIndex(p => p.id === selected);
+    await dobot.start(selectedIndex);
+    await refresh();
+  });
+
+  let stopHandler=useAsyncHandler(async ()=>{
+    await dobot.stop();
+    let status=await refresh();
+    if (status.status!="running")
+      setScreen("list")
+  });
+
   function continueToProgram() {
     if (!selected) return;
     setScreen("details");
@@ -123,19 +137,6 @@ export default function ProgramSelector({dobot}) {
   function goHome() {
     if (running) return;
     setScreen("list");
-  }
-
-  async function startProgram() {
-    let selectedIndex=programs.findIndex(p => p.id === selected);
-    await dobot.start(selectedIndex);
-    await refresh();
-  }
-
-  async function stopProgram() {
-    await dobot.stop();
-    let status=await refresh();
-    if (status.status!="running")
-      setScreen("list")
   }
 
   return (
@@ -382,7 +383,7 @@ export default function ProgramSelector({dobot}) {
               size="xl"
               color="blue"
               leftSection={<IconPlayerPlay size={22} />}
-              onClick={startProgram}
+              {...startHandler}
             >
               START
             </Button>
@@ -404,7 +405,7 @@ export default function ProgramSelector({dobot}) {
               size="xl"
               color="red"
               leftSection={<IconPlayerStop size={22} />}
-              onClick={stopProgram}
+              {...stopHandler}
             >
               STOP
             </Button>
