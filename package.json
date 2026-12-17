@@ -7,7 +7,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "vite examples/dobotprogramselector",
+    "dev": "vite examples/dobotprogramselector --host",
     "test": "jasmine"
   },
   "devDependencies": {
