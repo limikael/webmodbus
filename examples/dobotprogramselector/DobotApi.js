@@ -3,15 +3,23 @@ import urlJoin from "url-join";
 
 export default class DobotApi {
 	constructor(url) {
-		console.log("Dobot url: "+url);
+		//console.log("Dobot url: "+url);
 		this.url=url;
+	}
+
+	async read(registerAddress) {
+		return await fetchJson(urlJoin(this.url,registerAddress));		
+	}
+
+	async write(registerAddress, value) {
+		await fetchJson(urlJoin(this.url,registerAddress),{method: "POST", body: JSON.stringify(value)});
 	}
 
 	async getStatus() {
 		let data=await Promise.all([
-			fetchJson(urlJoin(this.url,"403096")),
-			fetchJson(urlJoin(this.url,"100001")),
-			fetchJson(urlJoin(this.url,"100002")),
+			this.read("403096"),
+			this.read("100001"),
+			this.read("100002")
 		]);
 
 		let status;
@@ -28,11 +36,11 @@ export default class DobotApi {
 	}
 
 	async start(programNumber) {
-		await fetchJson(urlJoin(this.url,"403096"),{method: "POST", body: String(programNumber)});
+		await this.write("403096",programNumber);
 		await new Promise(r=>setTimeout(r,100));
-		await fetchJson(urlJoin(this.url,"000001"),{method: "POST", body: "true"});
+		await this.write("000001",true);
 		await new Promise(r=>setTimeout(r,100));
-		await fetchJson(urlJoin(this.url,"000001"),{method: "POST", body: "false"});
+		await this.write("000001",false);
 		//console.log(await this.getStatus());
 		let status=await this.getStatus();
 		while (status.status!="running") {
@@ -42,9 +50,11 @@ export default class DobotApi {
 	}
 
 	async stop() {
-		await fetchJson(urlJoin(this.url,"000002"),{method: "POST", body: "true"});
+		await this.write("000002",true);
 		await new Promise(r=>setTimeout(r,100));
-		await fetchJson(urlJoin(this.url,"000002"),{method: "POST", body: "false"});
+		//console.log("writing false");
+		await this.write("000002",false);
+		//console.log("done writing");
 		let status=await this.getStatus();
 		while (status.status!="ready") {
 			await new Promise(r=>setTimeout(r,100));

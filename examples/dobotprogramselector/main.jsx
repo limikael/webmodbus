@@ -9,10 +9,8 @@ import DobotMockApi from "./DobotMockApi.js";
 import DobotApi from "./DobotApi.js";
 import urlJoin from "url-join";
 
-//let dobot=new DobotMockApi();
-let dobot=new DobotApi(urlJoin(window.location.href,"webmodbus/192.168.5.1/1"));
-//console.log(document.url);
-//let dobot=new DobotMockApi();
+//let dobot=new DobotApi(urlJoin(window.location.href,"webmodbus/192.168.5.1/1"));
+let dobot=new DobotMockApi();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
 	<React.StrictMode>
