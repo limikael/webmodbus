@@ -2,7 +2,7 @@ import {awaitEvent, pathSplit, jsonEq} from "../utils/js-util.js";
 import ModbusRTU from "modbus-serial";
 import {createRequestListener} from '@mjackson/node-fetch-server';
 import * as http from 'node:http';
-import {modbusRead, modbusWrite} from "../utils/modbus-util.js";
+import {modbusRead, modbusReadSingle, modbusWrite} from "../utils/modbus-util.js";
 
 export default class WebModbusServer {
 	constructor({pathname}) {
@@ -17,10 +17,10 @@ export default class WebModbusServer {
 		let modbusClient=new ModbusRTU();
 		modbusClient.setID(deviceId);
 		await modbusClient.connectTCP(host,{port});
-		let value=await modbusRead(modbusClient,registerAddress);
+		let data=await modbusRead(modbusClient,registerAddress);
 		await modbusClient.close();
 
-		return value;
+		return ({data});
 	}
 
 	async writeSingleRegister([hostAndPort, deviceId, registerAddress], value) {
@@ -32,7 +32,6 @@ export default class WebModbusServer {
 		modbusClient.setID(deviceId);
 		await modbusClient.connectTCP(host,{port});
 		await modbusWrite(modbusClient,registerAddress,value);
-		//let newValue=await modbusRead(modbusClient,registerAddress);
 		await modbusClient.close();
 
 		//return Number(newValue);

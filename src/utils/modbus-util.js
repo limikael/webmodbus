@@ -21,7 +21,12 @@ export async function modbusRead(modbusClient, address) {
 		res=await modbusClient.readCoils(address-1,1);
 	}
 
-	return res.data[0];
+	return res.data.slice(0,1);
+}
+
+export async function modbusReadSingle(modbusClient, address) {
+	let data=await modbusRead(modbusClient,address);
+	return data[0];
 }
 
 export async function modbusWrite(modbusClient, address, value) {

@@ -8,7 +8,7 @@ export default class DobotApi {
 	}
 
 	async read(registerAddress) {
-		return await fetchJson(urlJoin(this.url,registerAddress));		
+		return (await fetchJson(urlJoin(this.url,registerAddress))).data[0];
 	}
 
 	async write(registerAddress, value) {
